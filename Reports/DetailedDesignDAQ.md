@@ -1,6 +1,7 @@
 # TC-GFI Data Acqusition Unit Detailed Design
-## Function of the Subsystem
+This document is an overview and analysis of the Data Acquisition Unit of the Telluric Current Ground Fault Indicator, a senior design project for **Seal Team 2** at Tennessee Technological University.
 
+## Function of the Subsystem
 The Data Acquisition Unit (DAQ) is a part of the larger Telluric Current Ground Fault Indicator (TC-GFI). First, the overall goal of the TC-GFI is to accurately report when, and maybe where, a line to ground (LG) fault has happened. The data collection is, of course, paramount to the operation of the TC-GFI. Data regarding the changing voltage gradient is the primary subject of the data collection. As discussed by the background, the voltage across two points is directly proportional to the neutral current which is inversley proportional to the health of the three phase distribution system. All that to say the goal of the DAQ is to accurately measure the voltage between multiple points which can be accessed by the Microcontroller Unit (MCU). This requirement of the MCU being persitently capable of accessing the data becomes two very important goals: the output of the DAQ *must* be digital and in a recognizable format (I2C, SPI, UART, etc.) and the signal *must* be protected from substantial over voltage or overcurrents, that is surges. To say this data must be accurate becomes two distinct but related goals: there must be adequate filtering such that there is minimal aliasing when sampling the analog signal and each subsequent stage of the DAQ ought to introduce minimal noise. Two final goals is that the system, since it will be created and deployed, must follow any and all codes which apply directly to the system, and the construction and deployment of the TC-GFI must be under $1000.
 
 **Goals**
@@ -53,7 +54,7 @@ Below is the budget pulled from the Conceptual Design Document.
 
 
 ## Overview of Proposed Solution
-This section is devoted to an in-depth explanation of what the subsystem consists of and how it is constructed in order to show the fulfillment of the requirements aforementioned. All items are RoHS3 compliant. []
+This section is devoted to an in-depth explanation of what the subsystem consists of and how it is constructed in order to show the fulfillment of the requirements aforementioned. All items are RoHS3 compliant.
 
 The TC-GFI DAQ will use four E305 stainless steel electrodes implanted each vertically in a wye (Y) formation. Because of the familiarity with the typical three-phase power wye model, the proposed wye formation will carry similar conventions but in lowercase. The line to line voltages ($V_{ab}$, $V_{bc}$, and $V_{ca}$) will be referred to as line voltages, and the phase voltages ($V_{an}$, $V_{bn}$, and $V_{cn}$) will be referred to as measured voltages. Each of these measured voltages have exactly the same downstream electronics so only one voltage ($an$) will be discussed, but the reader ought to note that it is being applied also to the other two  connections ($bn, cn$). E305 stainless steel is selected because of its ability to withstand the weather and humidity of the soil while remaining fairly conductive. Stainles steel is also cheap in comparison to other weather-resistant metals (sterling silver, silver, gold, titanium). The wye formation was selected due to its radially symmetric and effectively populated nature. There are a total of 3 lineary independent data points which contribute to the understanding of six different field vectors. This gives us a cost effective way to gather sufficient data to allow for the triangulation of the ground fault. The distance between the central reference node ($n$) and the external nodes ($a, b, c$) shall each measure one meter for ease of calculation and sufficient distance to gather voltage. Each of these electrodes will be welded to marine grade 18 AWG wire to the weatherproof housing. Marine wire is meant to last through harsh UV and moist, salty environments maing it perfect for this application. The gauge is enough to support $7\,\text{A}$ which gives $6\,\text{A}$ headroom (since the design has a $1\,\text{A}$ fuse to be discussed later). Everything has been selected to adhere to **TCS-WS2**.
 
@@ -72,9 +73,6 @@ The input to the main path is a protected voltage anywhere from 0-10V. The only 
 The $15\,\text{kHz}$ cutoff is to cut any of the higher order harmonics and reduce the total harmonic distortion. The amplification of the AMC43330 is set to $2\,\text{V/V}$ with no DC offset (common mode) [6] so as to match the ADC (MCP3460R) [7]. The AMC4330 was selected for its cost effectiveness, fully differential output, and low noise. The AMC4330 is also galvanically isolated by reinforced isolation with a built in isolated DC-DC converter for the high side. This greatly reduces the complexity of the power management system. The MCP3460R was selected for its low noise, cost-effectiveness, accuracy, and fully differential input assisting in compliance with **TCS-DS1.2**. The ADC will sample at a rate of 35kHz (sample waves up to 17.5 kHz by the Nyquist criterion and satify **TCS-MS2.1** for the main path) and export this data through its SPI output to the MCU. The MCP3460R also has built-in SPI output making it immediately compatible with the MCU adhering to **TCS-DS2**.
 
 ## Interface with Other Subsystems
-
-Provide detailed information about the inputs, outputs, and data transferred to other subsystems. Ensure specificity and thoroughness, clarifying the method of communication and the nature of the data transmitted.
-
 Out of the ADCs (AD7352, MCP3460R) will be SPI output and some input configurations. Below is the pin assignment to the MCU. The AD7352 responsible for phase a and b will be labelled UaS2 and the AD7352 will be labelled UcS2 whereas the MCP3460R responsible for each phase will be UaM2, UbM2, and UcM2 respectively. This will be digital data by SPI. The specific purpose of each pin labelled SPI Control is written in the design document regarding the MCU for brevity. The AD7352s will be configured for 350kHz sample rate and the MCP3460Rs will be configured for 305kHz sample rate.
 
 | MCU Pin Number | ADC | ADC Pin Number | Purpose |
@@ -92,6 +90,7 @@ Out of the ADCs (AD7352, MCP3460R) will be SPI output and some input configurati
 | P0.20 | UcS2 | 14 | Phase cn surge data out |
 
 All of the active components must be powered which is the responsibility of the power management subsystem. The DAQ needs relatively clean power of specific voltages (provided below) to maintain steady operation. The voltage needed is refered by their respective datasheets. To maintain galvanic isolation with the analog side components, isolated DC-DC converters will be needed for the conversion from the battery voltage to each of the amplifiers. They are not necessary to the ADCs but they certainly wouldn't hinder operation. Much of these connections and paths will be elucidated in the PCB design in Capstone II when all the individual subsystems will make one final PCB for manufacturing. What is certain is that there will be a ground shield from the power layer of the PCB to prevent noise.
+
 | Component Name | Voltage Needed |
 | -------------- | -------------- |
 | UaM1 | $5\,\text{V}$ |
@@ -124,9 +123,7 @@ At the left of every schematic is a screw terminal in which the wire for each ph
 
 ## Printed Circuit Board Layout
 
-Include a manufacturable printed circuit board layout.
-
-PCB from KiCad
+Unavailable, will be done over winter break/Capstone II.
 
 ## Flowchart
 
